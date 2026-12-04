@@ -1,0 +1,48 @@
+# Veröffentlicht die Web-App kostenlos auf GitHub Pages.
+# Wenn die Repository-Variablen SUPABASE_URL und SUPABASE_ANON_KEY gesetzt sind,
+# wird config.js beim Deploy automatisch damit erzeugt.
+name: Deploy auf GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: config.js aus Repository-Variablen erzeugen
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            node -e 'process.stdout.write("window.FRAME_CONFIG = " + JSON.stringify({SUPABASE_URL: process.env.SUPABASE_URL.trim(), SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY.trim()}, null, 2) + ";\n")' > config.js
+            echo "config.js aus Variablen erzeugt."
+          else
+            echo "::notice::SUPABASE_URL/SUPABASE_ANON_KEY nicht als Variablen gesetzt – config.js aus dem Repo wird verwendet."
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

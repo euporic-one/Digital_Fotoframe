@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fotoframe – Senden</title>
+  <meta name="theme-color" content="#14161a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fotoframe">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="send.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Fotoframe</h1>
+    <button id="logoutBtn" class="link" hidden>Abmelden</button>
+  </header>
+
+  <main>
+    <p id="configWarn" class="warn" hidden></p>
+
+    <!-- Login -->
+    <section id="loginView" hidden>
+      <h2>Anmelden</h2>
+      <form id="loginForm">
+        <label>E-Mail <input type="email" id="email" autocomplete="username" required></label>
+        <label>Passwort <input type="password" id="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Anmelden</button>
+        <p id="loginMsg" class="msg"></p>
+      </form>
+    </section>
+
+    <!-- App -->
+    <section id="appView" hidden>
+      <div id="nowPlaying" class="card now" hidden>
+        <div>
+          <strong>Läuft gerade auf dem Rahmen</strong>
+          <div id="nowPlayingInfo" class="small"></div>
+        </div>
+        <button id="stopBtn" class="danger">Stoppen</button>
+      </div>
+
+      <div class="card">
+        <h2>Neue Sendung</h2>
+        <label class="pick">
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+          <span>＋ Fotos / Videos auswählen</span>
+        </label>
+        <ul id="items" class="items"></ul>
+        <p class="small" id="itemsHint">Noch nichts ausgewählt. Reihenfolge mit ↑ ↓ ändern.</p>
+
+        <div class="grid">
+          <label>Sekunden pro Bild
+            <input type="number" id="imageSeconds" min="2" max="3600" value="8" inputmode="numeric">
+          </label>
+          <label>Anzeigedauer gesamt (Minuten)
+            <input type="number" id="totalMinutes" min="0" max="1440" value="5" inputmode="numeric">
+            <span class="small">0 = läuft, bis du stoppst</span>
+          </label>
+          <label>Darstellung
+            <select id="fit">
+              <option value="contain">Ganzes Bild (schwarze Ränder)</option>
+              <option value="cover">Rahmen füllen (Ränder abschneiden)</option>
+            </select>
+          </label>
+          <label>Titel (optional)
+            <input type="text" id="title" maxlength="80" placeholder="z. B. Urlaub Gardasee">
+          </label>
+        </div>
+
+        <button id="sendBtn" class="primary big" disabled>An den Rahmen senden</button>
+        <div id="progress" class="progress" hidden><div id="progressBar"></div></div>
+        <p id="sendMsg" class="msg"></p>
+      </div>
+
+      <div class="card">
+        <h2>Letzte Sendungen</h2>
+        <ul id="history" class="history"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="send.js"></script>
+</body>
+</html>

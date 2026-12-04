@@ -1,0 +1,37 @@
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; background: #000; color: #ddd; overflow: hidden;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; touch-action: none; cursor: none;
+}
+#stage { position: fixed; inset: 0; background: #000; }
+.layer {
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity 1.2s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.layer.visible { opacity: 1; }
+.layer img, .layer video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.layer.cover img, .layer.cover video { object-fit: cover; }
+
+.panel {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #000; cursor: auto; touch-action: auto; -webkit-user-select: auto; user-select: auto;
+}
+.panel h1 { font-weight: 500; font-size: 24px; }
+.panel form { display: flex; flex-direction: column; gap: 10px; width: min(360px, 80vw); }
+.panel input, .panel button {
+  font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid #333; background: #111; color: #eee;
+}
+.panel button { background: #e0a458; color: #1b1408; border: 0; font-weight: 600; }
+.warn { color: #ffb074; max-width: 80vw; text-align: center; }
+
+.status {
+  position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
+  background: rgba(30, 30, 30, .92); color: #ddd; padding: 14px 18px; border-radius: 14px;
+  font-size: 15px; text-align: center; cursor: auto; max-width: 90vw;
+}
+.statusBtns { margin-top: 10px; display: flex; gap: 10px; justify-content: center; }
+.statusBtns button { font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 0; background: #444; color: #eee; }
+.hint { position: fixed; bottom: 24px; width: 100%; text-align: center; color: #444; font-size: 14px; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Fotoframe – Anzeige</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rahmen">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="display.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div id="stage">
+    <div class="layer" id="layerA"></div>
+    <div class="layer" id="layerB"></div>
+  </div>
+
+  <!-- Einmalige Anmeldung des iPads -->
+  <div id="login" class="panel" hidden>
+    <h1>Rahmen anmelden</h1>
+    <p id="configWarn" class="warn" hidden></p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="E-Mail" autocomplete="username" required>
+      <input type="password" id="password" placeholder="Passwort" autocomplete="current-password" required>
+      <button type="submit">Anmelden</button>
+      <p id="loginMsg"></p>
+    </form>
+  </div>
+
+  <!-- Status: erscheint kurz beim Antippen des Bildschirms -->
+  <div id="status" class="status" hidden>
+    <div id="statusText"></div>
+    <div class="statusBtns">
+      <button id="reloadBtn" type="button">Neu laden</button>
+      <button id="logoutBtn" type="button">Abmelden</button>
+    </div>
+  </div>
+
+  <div id="hint" class="hint" hidden>Einmal tippen für Vollbild</div>
+
+  <script type="module" src="display.js"></script>
+</body>
+</html>

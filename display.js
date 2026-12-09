@@ -1,7 +1,7 @@
 // Anzeige-Seite fürs iPad: im Ruhezustand komplett schwarz.
 // Kommt eine neue Sendung (Realtime oder Abfrage alle 60 s), läuft die Diashow,
 // danach wieder schwarz.
-import { supabase, configOk, configHint, BUCKET } from "./supa.js?v=2";
+import { supabase, configOk, configHint, BUCKET } from "./supa.js?v=3";
 
 // ---- Einstellungen ---------------------------------------------------
 const POLL_SECONDS = 60;            // Sicherheitsnetz, falls Realtime mal hängt

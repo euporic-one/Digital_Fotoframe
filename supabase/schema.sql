@@ -5,6 +5,30 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
+-- 0) Wer darf SENDEN? Nur Konten in dieser Liste. Alle anderen angemeldeten
+-- Konten (z. B. das iPad) dürfen nur anzeigen.
+-- ---------------------------------------------------------------------
+create table if not exists public.senders (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.senders enable row level security;
+revoke all on table public.senders from anon, authenticated;
+
+-- Hilfsfunktion: Ist das angemeldete Konto ein Sender?
+-- security definer, damit sie die Liste lesen darf, ohne dass die App das kann.
+create or replace function public.is_sender()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.senders where user_id = (select auth.uid()))
+$$;
+revoke all on function public.is_sender() from public, anon;
+grant execute on function public.is_sender() to authenticated;
+
+-- ---------------------------------------------------------------------
 -- 1) Tabelle "shows": jede Sendung vom Handy ist eine Zeile.
 --    items = Liste der Dateien in Reihenfolge, z. B.
 --    [{"path":"<user>/2026-12-04/abc.jpg","type":"image"},
@@ -43,14 +67,17 @@ create policy "shows lesen" on public.shows
   for select to authenticated using (true);
 
 create policy "shows anlegen" on public.shows
-  for insert to authenticated with check (owner_id = (select auth.uid()));
+  for insert to authenticated
+  with check (owner_id = (select auth.uid()) and (select public.is_sender()));
 
 create policy "shows ändern" on public.shows
-  for update to authenticated using (owner_id = (select auth.uid()))
+  for update to authenticated
+  using (owner_id = (select auth.uid()) and (select public.is_sender()))
   with check (owner_id = (select auth.uid()));
 
 create policy "shows löschen" on public.shows
-  for delete to authenticated using (owner_id = (select auth.uid()));
+  for delete to authenticated
+  using (owner_id = (select auth.uid()) and (select public.is_sender()));
 
 -- Realtime für die Tabelle einschalten (damit das iPad sofort reagiert)
 do $$
@@ -86,12 +113,14 @@ create policy "media lesen" on storage.objects
 create policy "media hochladen" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'media'
-              and (storage.foldername(name))[1] = (select auth.uid())::text);
+              and (storage.foldername(name))[1] = (select auth.uid())::text
+              and (select public.is_sender()));
 
 create policy "media löschen" on storage.objects
   for delete to authenticated
   using (bucket_id = 'media'
-         and (storage.foldername(name))[1] = (select auth.uid())::text);
+         and (storage.foldername(name))[1] = (select auth.uid())::text
+         and (select public.is_sender()));
 
 -- ---------------------------------------------------------------------
 -- 3) ping(): winzige Funktion für den Keep-alive-Job (GitHub Action).
@@ -104,3 +133,11 @@ stable
 as $$ select now() $$;
 
 grant execute on function public.ping() to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 4) DEIN Konto als Sender freischalten (E-Mail anpassen!).
+--    Weitere Sender einfach mit einer weiteren Zeile hinzufügen.
+-- ---------------------------------------------------------------------
+insert into public.senders (user_id)
+select id from auth.users where email = 'DEINE-EMAIL@example.com'
+on conflict do nothing;

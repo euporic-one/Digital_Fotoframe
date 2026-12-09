@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fotoframe – Senden</title>
   <meta name="theme-color" content="#14161a">
@@ -12,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="send.css?v=2">
+  <link rel="stylesheet" href="send.css?v=3">
 </head>
 <body>
   <header>
@@ -22,6 +24,7 @@
 
   <main>
     <p id="configWarn" class="warn" hidden></p>
+    <p id="senderWarn" class="warn" hidden>Dieses Konto ist nur zum Anzeigen freigeschaltet und darf nichts senden. Melde dich mit deinem Sender-Konto an (oder schalte es in Supabase frei, siehe README).</p>
 
     <!-- Login -->
     <section id="loginView" hidden>
@@ -84,6 +87,6 @@
     </section>
   </main>
 
-  <script type="module" src="send.js?v=2"></script>
+  <script type="module" src="send.js?v=3"></script>
 </body>
 </html>

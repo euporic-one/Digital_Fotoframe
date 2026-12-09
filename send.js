@@ -1,5 +1,5 @@
 // Sender-App (Handy): Fotos/Videos auswählen, verkleinern, hochladen, Sendung anlegen.
-import { supabase, configOk, configHint, BUCKET } from "./supa.js?v=2";
+import { supabase, configOk, configHint, BUCKET } from "./supa.js?v=3";
 
 // ---- Einstellungen ---------------------------------------------------
 const MAX_IMAGE_SIDE = 2048;     // iPad 6: 2048 x 1536 Pixel – mehr bringt nichts
@@ -15,13 +15,14 @@ const els = {
   logoutBtn: $("logoutBtn"), fileInput: $("fileInput"), items: $("items"), itemsHint: $("itemsHint"),
   imageSeconds: $("imageSeconds"), totalMinutes: $("totalMinutes"), fit: $("fit"), title: $("title"),
   sendBtn: $("sendBtn"), progress: $("progress"), progressBar: $("progressBar"), sendMsg: $("sendMsg"),
-  history: $("history"), nowPlaying: $("nowPlaying"), nowPlayingInfo: $("nowPlayingInfo"), stopBtn: $("stopBtn"),
+  history: $("history"), senderWarn: $("senderWarn"), nowPlaying: $("nowPlaying"), nowPlayingInfo: $("nowPlayingInfo"), stopBtn: $("stopBtn"),
 };
 
 let user = null;
 let selection = [];   // { file, type: 'image'|'video', preview }
 let currentShow = null;
 let sending = false;
+let canSend = true;
 
 // ---- Einstellungen merken ---------------------------------------------
 const PREFS_KEY = "fotoframe-send-prefs";
@@ -60,7 +61,15 @@ function setUser(u) {
   els.loginView.hidden = !!u;
   els.appView.hidden = !u;
   els.logoutBtn.hidden = !u;
-  if (u && changed) refresh();
+  if (u && changed) { checkSender(); refresh(); }
+}
+
+// Darf dieses Konto senden? (Liste "senders" in Supabase)
+async function checkSender() {
+  const { data, error } = await supabase.rpc("is_sender");
+  canSend = error ? true : data === true; // bei Fehler nicht blockieren, die Datenbank prüft ohnehin
+  els.senderWarn.hidden = canSend;
+  renderSelection();
 }
 
 // ---- Login -----------------------------------------------------------
@@ -108,7 +117,7 @@ function renderSelection() {
   els.itemsHint.textContent = selection.length
     ? `${selection.length} Datei(en). Reihenfolge mit ↑ ↓ ändern.`
     : "Noch nichts ausgewählt. Reihenfolge mit ↑ ↓ ändern.";
-  els.sendBtn.disabled = !selection.length || sending;
+  els.sendBtn.disabled = !selection.length || sending || !canSend;
 }
 
 function move(i, d) {
@@ -121,7 +130,7 @@ function move(i, d) {
 els.sendBtn.addEventListener("click", send);
 
 async function send() {
-  if (!selection.length || sending) return;
+  if (!selection.length || sending || !canSend) return;
   const imageSeconds = clampInt(els.imageSeconds.value, 2, 3600, 8);
   const totalMinutes = clampInt(els.totalMinutes.value, 0, 1440, 5);
   savePrefs();

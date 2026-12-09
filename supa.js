@@ -1,5 +1,6 @@
 // Gemeinsamer Supabase-Client für Sender und Anzeige.
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+// Supabase-Bibliothek liegt im Repo (vendor/), damit kein fremdes CDN Code nachladen kann.
+import { createClient } from "./vendor/supabase-js-2.120.0.js";
 
 // config.js immer frisch laden (nie aus dem Browser-Cache), damit geänderte Zugangsdaten sofort greifen.
 try {

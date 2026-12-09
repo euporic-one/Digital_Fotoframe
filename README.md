@@ -47,12 +47,14 @@ Fotos und kurze Videos schickst du vom Handy, das iPad zeigt sie sofort als Dias
 
 1. Im Supabase-Dashboard links auf **SQL Editor** → **New query**.
 2. Den kompletten Inhalt von [`supabase/schema.sql`](supabase/schema.sql) hineinkopieren.
-3. **Run** klicken. Es sollte „Success. No rows returned“ erscheinen.
+3. **Ganz unten** `DEINE-EMAIL@example.com` durch die E-Mail deines Sender-Kontos ersetzen (das Konto legst du in Schritt 3 an – du kannst das Skript danach einfach nochmal ausführen).
+4. **Run** klicken. Es sollte „Success. No rows returned“ erscheinen.
 
 Das legt an:
 - die Tabelle `shows` (jede Sendung vom Handy = eine Zeile) inkl. Realtime,
 - den privaten Speicher-Bucket `media` (max. 50 MB pro Datei),
 - Zugriffsregeln (*Row Level Security*): **nur angemeldete Konten** dürfen lesen und senden,
+- die Liste `senders`: **nur Konten darin dürfen senden**, alle anderen (z. B. das iPad) nur anzeigen,
 - die Mini-Funktion `ping()` für den Keep-alive-Job.
 
 Das Skript darf man gefahrlos mehrfach ausführen.
@@ -167,12 +169,30 @@ Hinweis: GitHub schaltet zeitgesteuerte Workflows ab, wenn im Repo 60 Tage lang 
 
 Falls Supabase das Projekt doch pausiert hat: Im Dashboard auf **Restore project** klicken, nach ein paar Minuten läuft alles wieder.
 
+## Sicherheit
+
+- **Keine Geheimnisse im Repo:** Nur der öffentliche Publishable-/anon-Key steht im Code. Der `secret`-/`service_role`-Key wird nirgends verwendet.
+- **Registrierung aus:** Nur Konten, die du im Dashboard anlegst, können sich anmelden. *Das ist die wichtigste Einstellung – bitte prüfen!*
+- **Row Level Security:** Lesen nur für angemeldete Konten. Senden, Stoppen, Löschen und Hochladen nur für Konten in der Tabelle `senders` – das iPad-Konto kann also nichts verschicken, selbst wenn jemand das iPad in die Hand bekommt.
+- **Privater Speicher:** Fotos sind nur über zeitlich begrenzte, signierte Links abrufbar.
+- **Kein fremdes CDN:** Die Supabase-Bibliothek liegt in `vendor/` im Repo.
+- **Content-Security-Policy:** Der Browser führt nur Skripte von der eigenen Seite aus und verbindet sich nur mit Supabase.
+- **Selbst tun:** starke Passwörter, iPad am besten ins Gäste-WLAN, Geführter Zugriff mit Code.
+
+Weiteren Sender freischalten (SQL Editor):
+```sql
+insert into public.senders (user_id)
+select id from auth.users where email = 'andere@example.com'
+on conflict do nothing;
+```
+
 ## 10. Fehlerbehebung
 
 - **„config.js ist noch nicht ausgefüllt“** – Schritt 5.1 fehlt oder der Pages-Workflow ist danach nicht neu gelaufen (Actions → Run workflow).
 - **Anmeldung schlägt fehl** – Konto in Supabase unter *Authentication → Users* prüfen, „Auto Confirm“ vergessen?
 - **iPad reagiert nicht sofort** – kurz antippen und Status ansehen. Steht dort nicht „Live-Verbindung ✓“, kommt die Sendung spätestens nach 60 Sekunden über die normale Abfrage. Sonst *Neu laden*.
-- **Upload schlägt fehl („new row violates row-level security“)** – `schema.sql` nochmal komplett ausführen.
+- **„Dieses Konto ist nur zum Anzeigen freigeschaltet“ oder „new row violates row-level security“** – dein Konto steht nicht in `senders`. Siehe Abschnitt *Sicherheit* oben, oder `schema.sql` mit deiner E-Mail ganz unten nochmal ausführen.
+- **„permission denied for table shows“** – `schema.sql` nochmal komplett ausführen (vergibt die Tabellenrechte).
 - **Video wird übersprungen** – Format prüfen. MP4 (H.264) und iPhone-MOV laufen; sehr große 4K-Videos schafft das iPad 6 schlecht.
 - **Nach Stromausfall** – das iPad startet nicht von selbst in die App. Einmal entsperren, „Rahmen“-Icon öffnen, Geführten Zugriff wieder starten.
 
@@ -183,7 +203,8 @@ Falls Supabase das Projekt doch pausiert hat: Im Dashboard auf **Restore project
 | `index.html` | Startseite mit Links zu Senden und Anzeige |
 | `send.html`, `send.js`, `send.css` | Sender-App fürs Handy (Auswahl, Verkleinern, Upload, Verlauf, Stopp) |
 | `display.html`, `display.js`, `display.css` | Anzeige fürs iPad (schwarz im Leerlauf, Diashow mit Überblendung, Realtime + Abfrage alle 60 s) |
-| `supa.js` | Gemeinsamer Supabase-Client (supabase-js über CDN, kein Build nötig) |
+| `supa.js` | Gemeinsamer Supabase-Client |
+| `vendor/supabase-js-2.120.0.js` | Supabase-Bibliothek als eine Datei (aus npm gebündelt, kein CDN) |
 | `config.js` | Supabase-URL und öffentlicher Key (wird beim Deploy aus den GitHub-Variablen erzeugt) |
 | `supabase/schema.sql` | Tabelle, Speicher-Bucket, Zugriffsregeln, `ping()` |
 | `.github/workflows/pages.yml` | Deploy auf GitHub Pages |

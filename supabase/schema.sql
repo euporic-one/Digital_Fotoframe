@@ -26,6 +26,12 @@ create index if not exists shows_created_at_idx on public.shows (created_at desc
 
 alter table public.shows enable row level security;
 
+-- Neuere Supabase-Projekte geben neue Tabellen nicht mehr automatisch für die
+-- Data API frei. Ohne diese Zeile kommt "permission denied for table shows".
+-- Wer was genau darf, regeln trotzdem die Policies darunter.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.shows to authenticated;
+
 -- Nur eingeloggte Benutzer (also nur die Konten, die DU im Dashboard anlegst)
 -- dürfen lesen. Senden/Stoppen/Löschen nur eigene Sendungen.
 drop policy if exists "shows lesen"    on public.shows;

@@ -1,5 +1,5 @@
 // Sender-App (Handy): Fotos/Videos auswählen, verkleinern, hochladen, Sendung anlegen.
-import { supabase, configOk, configHint, BUCKET } from "./supa.js";
+import { supabase, configOk, configHint, BUCKET } from "./supa.js?v=2";
 
 // ---- Einstellungen ---------------------------------------------------
 const MAX_IMAGE_SIDE = 2048;     // iPad 6: 2048 x 1536 Pixel – mehr bringt nichts
